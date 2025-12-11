@@ -1,0 +1,297 @@
+
+<div class="flex flex-col h-full bg-white">
+  <!-- Header -->
+  <header class="flex items-center justify-between p-4 border-b bg-white shrink-0">
+    <div class="flex items-center space-x-4">
+      <button (click)="toggleSidebar.emit()" class="text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <h1 class="text-xl font-semibold text-gray-800">
+        Quản lý theo bộ môn
+      </h1>
+    </div>
+    <div class="flex items-center space-x-4">
+      <button class="text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </button>
+      <button class="relative text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        <span class="absolute top-0 right-0 h-2 w-2 bg-red-500 rounded-full"></span>
+      </button>
+      <button (click)="navigateToLanding.emit()" class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+        &larr; Quay lại trang chủ
+      </button>
+      <div class="relative">
+        <button class="flex items-center space-x-2 border rounded-full p-1 pr-3">
+          <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-700">Xin chào, administrator</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 overflow-y-auto bg-gray-50">
+    <!-- Filters -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6 p-4 bg-white rounded-lg shadow">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Năm học</label>
+        <input type="text" [value]="schoolYear" readonly class="w-full bg-gray-200 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 cursor-not-allowed">
+      </div>
+      <div>
+        <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">Chọn khối lớp</label>
+        <select id="grade" [ngModel]="selectedGrade()" (ngModelChange)="onGradeChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (grade of availableGrades(); track grade) {
+            <option [value]="grade">{{grade}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="class" class="block text-sm font-medium text-gray-700 mb-1">Chọn lớp</label>
+        <select id="class" [ngModel]="selectedClass()" (ngModelChange)="onClassChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (cls of availableClasses(); track cls) {
+            <option [value]="cls">{{cls}}</option>
+          }
+        </select>
+      </div>
+       <div>
+        <label for="semester" class="block text-sm font-medium text-gray-700 mb-1">Chọn học kì</label>
+        <select id="semester" [ngModel]="selectedSemester()" (ngModelChange)="onSemesterChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (semester of availableSemesters(); track semester) {
+            <option [value]="semester">{{semester}}</option>
+          }
+        </select>
+      </div>
+       <div>
+        <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Chọn môn</label>
+        <select id="subject" [ngModel]="selectedSubject()" (ngModelChange)="onSubjectChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (subject of subjects; track subject) {
+            <option [value]="subject">{{subject}}</option>
+          }
+        </select>
+      </div>
+    </div>
+    
+    <!-- Data Display -->
+    <div class="bg-white p-4 rounded-lg shadow">
+      <div class="flex justify-between items-center mb-4">
+        <div>
+          <p class="text-sm text-gray-700">Số học sinh: <span class="font-bold">{{ studentScores().length }}</span></p>
+          @if(isLocked()) {
+              <p class="text-sm text-red-600 font-medium mt-1">(Điểm đã được chốt và khoá sổ)</p>
+          } @else {
+              <p class="text-sm text-gray-500 mt-1">(Thầy cô có thể nhấn trực tiếp vào cột điểm để sửa điểm)</p>
+          }
+        </div>
+        <div class="flex items-center space-x-2">
+          <button class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">Xuất excel</button>
+          @if (!isLocked()) {
+            <button (click)="lockGradebook()" class="bg-red-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-600">Chốt sổ</button>
+          }
+           @if (isLocked()) {
+            @if(hasPendingRequest()) {
+              <div class="flex items-center space-x-2 bg-gray-100 text-gray-600 px-4 py-2 rounded-md text-sm font-medium cursor-not-allowed">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.414L11 9.586V6z" clip-rule="evenodd" />
+                </svg>
+                <span>Đang chờ duyệt mở chốt sổ</span>
+              </div>
+            } @else {
+              <button (click)="openUnlockRequestModal()" class="bg-yellow-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-yellow-600">Yêu cầu mở khoá</button>
+            }
+          }
+          <button class="bg-gray-200 text-gray-800 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-300 border border-gray-300">Lịch sử chỉnh sửa</button>
+            @if (!isLocked()) {
+            <button (click)="saveScores()" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700">Lưu</button>
+          }
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border rounded-lg">
+        <table class="min-w-full divide-y divide-gray-200 text-sm">
+          <thead class="bg-gray-50 text-center">
+            <tr>
+              <th rowspan="2" class="px-2 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">STT</th>
+              <th rowspan="2" class="px-4 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">Số định danh cá nhân</th>
+              <th rowspan="2" class="px-4 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle text-left border-r">Họ và tên</th>
+              <th colspan="4" class="px-4 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">KT, ĐG thường xuyên</th>
+              <th rowspan="2" class="px-2 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">KT, ĐG giữa kỳ I</th>
+              <th rowspan="2" class="px-2 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">KT, ĐG cuối kỳ I</th>
+              <th rowspan="2" class="px-2 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle border-r">Điểm TB học kỳ I</th>
+              <th rowspan="2" class="px-4 py-3 font-medium text-gray-600 uppercase tracking-wider align-middle">Ghi chú</th>
+            </tr>
+            <tr class="bg-gray-50">
+              <th class="px-2 py-2 font-medium text-gray-600 border-r w-20">1<span class="text-red-500">*</span></th>
+              <th class="px-2 py-2 font-medium text-gray-600 border-r w-20">2<span class="text-red-500">*</span></th>
+              <th class="px-2 py-2 font-medium text-gray-600 border-r w-20">3<span class="text-red-500">*</span></th>
+              <th class="px-2 py-2 font-medium text-gray-600 border-r w-20">4</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+              @for (student of studentScores(); track student.id; let i = $index) {
+              <tr class="hover:bg-gray-50">
+                <td class="px-2 py-2 whitespace-nowrap text-center border-r">{{ i + 1 }}</td>
+                <td class="px-4 py-2 whitespace-nowrap text-center border-r">{{ student.studentId }}</td>
+                <td class="px-4 py-2 whitespace-nowrap font-medium text-gray-900 border-r">{{ student.name }}</td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_tx_1" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_tx_2" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_tx_3" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_tx_4" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_gk" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.kt_ck" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+                <td class="p-0 whitespace-nowrap text-center border-r"><input type="text" [(ngModel)]="student.diem_tb" [disabled]="isLocked()" class="w-full h-full p-2 text-center border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent font-bold text-red-600"></td>
+                <td class="p-0 whitespace-nowrap text-left"><input type="text" [(ngModel)]="student.ghi_chu" [disabled]="isLocked()" class="w-full h-full p-2 text-left border-0 rounded-none focus:ring-1 focus:ring-indigo-500 disabled:bg-transparent"></td>
+              </tr>
+              }
+          </tbody>
+        </table>
+      </div>
+        @if (!isLocked()) {
+        <div class="flex justify-end mt-4">
+          <button (click)="saveScores()" class="bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-indigo-700">Lưu</button>
+        </div>
+      }
+    </div>
+  </main>
+
+  <!-- Modal for Unlock Request -->
+  @if (showUnlockRequestModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-lg text-center">
+        
+        <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-yellow-100 mb-5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">XÁC NHẬN YÊU CẦU MỞ KHOÁ</h2>
+        
+        <p class="text-gray-600 mb-6">
+          Thầy/Cô đang yêu cầu mở khoá sổ điểm môn <span class="font-bold text-blue-600">{{ selectedSubject() }}</span> cho lớp <span class="font-bold text-blue-600">{{ selectedClass() }} - {{ selectedSemester() }}</span>.
+          <br>
+          Hành động này cần được sự cho phép và sẽ được ghi lại trong lịch sử hệ thống.
+        </p>
+
+        <div class="space-y-4 text-left">
+          <div>
+            <label for="unlockReason" class="block text-sm font-medium text-gray-700">Nguyên nhân yêu cầu</label>
+            <textarea id="unlockReason"
+                      rows="4"
+                      [ngModel]="unlockReason()"
+                      (ngModelChange)="unlockReason.set($event)"
+                      placeholder="Vui lòng nhập lý do chi tiết, ví dụ: 'Nhập sai điểm cho học sinh Nguyễn Văn A'"
+                      class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"></textarea>
+          </div>
+          <div class="flex items-center">
+            <input id="responsibilityCheck"
+                    type="checkbox"
+                    [ngModel]="unlockResponsibilityAccepted()"
+                    (ngModelChange)="unlockResponsibilityAccepted.set($event)"
+                    class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+            <label for="responsibilityCheck" class="ml-2 block text-sm text-gray-900">Tôi chịu trách nhiệm về yêu cầu này</label>
+          </div>
+        </div>
+
+        <div class="mt-8 flex justify-center space-x-4">
+          <button (click)="submitUnlockRequest()"
+                  [disabled]="!isUnlockRequestValid()"
+                  class="px-8 py-3 rounded-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 disabled:cursor-not-allowed transition-colors">
+            Gửi Yêu Cầu
+          </button>
+          <button (click)="closeUnlockRequestModal()"
+                  class="px-8 py-3 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition-colors">
+            Huỷ Bỏ
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+  <!-- Modal for Incomplete Data Warning -->
+  @if (showIncompleteDataWarning()) {
+    <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-lg text-center">
+        
+        <!-- Icon -->
+        <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full border-4 border-yellow-400 mb-5">
+          <span class="text-5xl font-bold text-yellow-400">!</span>
+        </div>
+        
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-2">CẢNH BÁO: DỮ LIỆU CHƯA HOÀN TẤT</h2>
+        
+        <!-- Description -->
+        <p class="text-gray-600 mb-4">
+          Thầy/Cô đang thực hiện chốt sổ cho <span class="font-bold text-blue-600">{{ selectedClass() }} - {{ selectedSemester() }}</span>.
+          <br>
+          Hệ thống phát hiện <span class="font-bold text-red-600">{{ studentsWithMissingData().length }}</span> học sinh chưa có dữ liệu điểm/đánh giá:
+        </p>
+  
+        <!-- Student List -->
+        <div class="max-h-40 overflow-y-auto border rounded-lg mb-4">
+          <table class="min-w-full">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="px-4 py-2 text-sm font-semibold text-gray-600 w-16">STT</th>
+                <th class="px-4 py-2 text-sm font-semibold text-gray-600 text-left">HỌ VÀ TÊN</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              @for(student of studentsWithMissingData(); track student.id; let i = $index) {
+                <tr>
+                  <td class="px-4 py-2 text-gray-700">{{ i + 1 }}</td>
+                  <td class="px-4 py-2 text-gray-700 text-left">{{ student.name }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+  
+        <!-- Important Note -->
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-4 rounded-r-lg text-left mb-4">
+          <p class="font-bold">LƯU Ý QUAN TRỌNG:</p>
+          <p class="text-sm">Dữ liệu sau khi chốt sẽ không thể chỉnh sửa nhằm phục vụ cho Sổ theo dõi và Học bạ số. Thầy Cô vui lòng kiểm tra cẩn thận.</p>
+        </div>
+        
+        <!-- Responsibility Checkbox -->
+        <div class="flex items-center justify-center mb-6">
+          <input id="incompleteDataCheck"
+                  type="checkbox"
+                  [ngModel]="incompleteDataResponsibilityAccepted()"
+                  (ngModelChange)="incompleteDataResponsibilityAccepted.set($event)"
+                  class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+          <label for="incompleteDataCheck" class="ml-2 block text-sm text-gray-900">Tôi chịu trách nhiệm về việc dữ liệu bị thiếu</label>
+        </div>
+  
+        <!-- Actions -->
+        <div class="flex justify-center space-x-4">
+          <button (click)="forceLockGradebook()"
+                  [disabled]="!incompleteDataResponsibilityAccepted()"
+                  class="px-8 py-3 rounded-lg font-semibold text-white bg-gray-500 hover:bg-gray-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors">
+            Vẫn chốt sổ
+          </button>
+          <button (click)="closeIncompleteDataWarning()"
+                  class="px-8 py-3 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition-colors">
+            Quay lại kiểm tra
+          </button>
+        </div>
+  
+      </div>
+    </div>
+  }
+</div>

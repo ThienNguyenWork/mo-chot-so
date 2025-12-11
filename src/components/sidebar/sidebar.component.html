@@ -1,0 +1,30 @@
+
+<div
+  class="flex flex-col bg-[#0f172a] text-white transition-all duration-300 ease-in-out"
+  [class.w-64]="isOpen()"
+  [class.w-0]="!isOpen()"
+  [class.p-4]="isOpen()"
+  [class.p-0]="!isOpen()"
+  >
+  @if (isOpen()) {
+    <div class="flex items-center justify-center mb-8 shrink-0">
+      <div class="bg-white p-2 rounded-full">
+        <img src="https://vietnamsoftware.com/wp-content/uploads/2021/08/logo-vns-new-03.png" alt="Logo" class="h-12 w-12 object-contain" />
+      </div>
+    </div>
+    <nav class="flex flex-col space-y-2">
+      @for (item of navItems; track item.label) {
+        <a href="javascript:void(0)"
+           (click)="onNavigate(item.key)"
+           class="flex items-center py-3 px-4 rounded-lg transition-colors duration-200"
+           [class.bg-slate-700]="activeView() === item.key"
+           [class.text-white]="activeView() === item.key"
+           [class.hover:bg-slate-700/50]="activeView() !== item.key"
+           [class.text-slate-300]="activeView() !== item.key">
+          <span class="mr-3 text-lg">{{ item.icon }}</span>
+          <span class="font-medium">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  }
+</div>

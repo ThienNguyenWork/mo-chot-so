@@ -1,0 +1,36 @@
+
+@if (currentView() === 'landing') {
+  <app-landing (navigateToDashboard)="showDashboard($event)"></app-landing>
+} @else {
+  <div class="flex h-screen bg-gray-50">
+    <app-sidebar 
+      [isOpen]="sidebarOpen()" 
+      [activeView]="activeView()"
+      (navigate)="handleNavigation($event)">
+    </app-sidebar>
+    <div class="flex-1 flex flex-col overflow-hidden">
+      @switch (activeView()) {
+        @case ('subjectGradebook') {
+          <app-subject-gradebook 
+            [dashboardType]="dashboardType()" 
+            (toggleSidebar)="toggleSidebar()" 
+            (navigateToLanding)="showLanding()">
+          </app-subject-gradebook>
+        }
+        @case ('recordFinalization') {
+          <app-main-content 
+            [dashboardType]="dashboardType()" 
+            (toggleSidebar)="toggleSidebar()" 
+            (navigateToLanding)="showLanding()">
+          </app-main-content>
+        }
+        @default {
+          <div class="p-6">
+            <h2 class="text-xl">Chức năng chưa được triển khai</h2>
+            <p>Vui lòng chọn một mục khác từ thanh điều hướng.</p>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,405 @@
+
+<div class="flex flex-col h-full bg-white">
+  <!-- Header -->
+  <header class="flex items-center justify-between p-4 border-b bg-white shrink-0">
+    <div class="flex items-center space-x-4">
+      <button (click)="toggleSidebar.emit()" class="text-gray-500 hover:text-gray-700">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <h1 class="text-xl font-semibold text-gray-800">Mở chốt sổ</h1>
+    </div>
+    <div class="flex items-center space-x-4">
+      <button (click)="navigateToLanding.emit()" class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+        &larr; Quay lại trang chủ
+      </button>
+      <div class="relative">
+        <button class="flex items-center space-x-2 border rounded-full p-1 pr-3">
+          <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <span class="text-sm font-medium text-gray-700">Xin chào, administrator</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 overflow-y-auto bg-gray-50">
+    <!-- Filters -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 p-4 bg-white rounded-lg shadow">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Năm học</label>
+        <input type="text" [value]="schoolYear" readonly class="w-full bg-gray-200 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 cursor-not-allowed">
+      </div>
+      <div>
+        <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">Chọn khối lớp</label>
+        <select id="grade" [ngModel]="selectedGrade()" (ngModelChange)="onGradeChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (grade of availableGrades(); track grade) {
+            <option [value]="grade">{{grade}}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label for="class" class="block text-sm font-medium text-gray-700 mb-1">Chọn lớp</label>
+        <select id="class" [ngModel]="selectedClass()" (ngModelChange)="onClassChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+          @for (cls of availableClasses(); track cls) {
+            <option [value]="cls">{{cls}}</option>
+          }
+        </select>
+      </div>
+      @if(viewMode() !== 'summer') {
+        <div>
+          <label for="semester" class="block text-sm font-medium text-gray-700 mb-1">Chọn học kì</label>
+          <select id="semester" [ngModel]="selectedSemester()" (ngModelChange)="onSemesterChange($event)" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2">
+            @for (semester of availableSemesters(); track semester) {
+              <option [value]="semester">{{semester}}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+
+    <!-- View Mode Tabs -->
+    <div class="mb-6 border-b border-gray-200 bg-white rounded-lg shadow-sm">
+        <nav class="-mb-px flex space-x-6 px-4" aria-label="Tabs">
+            <button (click)="viewMode.set('subject')" 
+                    class="py-3 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
+                    [class.border-indigo-500]="viewMode() === 'subject'"
+                    [class.text-indigo-600]="viewMode() === 'subject'"
+                    [class.border-transparent]="viewMode() !== 'subject'"
+                    [class.text-gray-500]="viewMode() !== 'subject'"
+                    [class.hover:text-gray-700]="viewMode() !== 'subject'"
+                    [class.hover:border-gray-300]="viewMode() !== 'subject'">
+                Quản lí theo bộ môn
+            </button>
+            <button (click)="viewMode.set('conduct')"
+                    class="py-3 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
+                    [class.border-indigo-500]="viewMode() === 'conduct'"
+                    [class.text-indigo-600]="viewMode() === 'conduct'"
+                    [class.border-transparent]="viewMode() !== 'conduct'"
+                    [class.text-gray-500]="viewMode() !== 'conduct'"
+                    [class.hover:text-gray-700]="viewMode() !== 'conduct'"
+                    [class.hover:border-gray-300]="viewMode() !== 'conduct'">
+                Quản lí theo lớp học
+            </button>
+            <button (click)="viewMode.set('summer')"
+                    class="py-3 px-1 border-b-2 font-medium text-sm transition-colors duration-200"
+                    [class.border-indigo-500]="viewMode() === 'summer'"
+                    [class.text-indigo-600]="viewMode() === 'summer'"
+                    [class.border-transparent]="viewMode() !== 'summer'"
+                    [class.text-gray-500]="viewMode() !== 'summer'"
+                    [class.hover:text-gray-700]="viewMode() !== 'summer'"
+                    [class.hover:border-gray-300]="viewMode() !== 'summer'">
+                Ôn luyện lại trong hè
+            </button>
+        </nav>
+    </div>
+    
+    <!-- Data Display -->
+    <div class="bg-white p-4 rounded-lg shadow">
+      @switch (viewMode()) {
+        @case ('subject') {
+          <div class="flex justify-between items-center mb-4">
+            <p class="text-sm text-gray-700">Kết quả lọc theo bộ môn: <span class="font-bold">{{ filteredSubjectRequests().length }}</span> yêu cầu</p>
+              <button (click)="showHistoryModal.set(true)" class="text-gray-800 px-4 py-2 rounded-md text-sm font-medium bg-white hover:bg-gray-100 border border-gray-300 flex items-center space-x-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Lịch sử xét duyệt</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 border">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">STT</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Người yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thông tin sổ điểm</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Lý do yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Trạng thái</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Hành động</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @if (filteredSubjectRequests().length > 0) {
+                  @for (req of filteredSubjectRequests(); track req.id; let i = $index) {
+                    <tr class="hover:bg-gray-50">
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 text-center">{{ i + 1 }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ req.requesterName }}
+                        <div class="text-xs text-gray-500">CCCD: {{req.requesterId}}</div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <div>Lớp: <span class="font-bold">{{ req.className }}</span></div>
+                          <div>Môn: <span class="font-semibold">{{ req.subject }}</span></div>
+                          <div class="text-xs text-gray-500">{{ req.semester }}</div>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-600 max-w-xs whitespace-pre-wrap">{{ req.reason }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                          @switch(req.status) {
+                            @case('pending') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Chờ duyệt</span> }
+                            @case('approved') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Đã duyệt</span> }
+                            @case('rejected') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Đã từ chối</span> }
+                          }
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-medium">
+                          @if(req.status === 'pending') {
+                            <button (click)="openApprovalModal(req)" class="text-indigo-600 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-3 py-1 rounded-md transition-colors duration-200 text-xs">Xét duyệt</button>
+                          } @else { <span>-</span> }
+                      </td>
+                    </tr>
+                  }
+                } @else {
+                  <tr><td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500">Không có yêu cầu nào theo bộ lọc đã chọn.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('conduct') {
+          <div class="flex justify-between items-center mb-4">
+            <p class="text-sm text-gray-700">Kết quả lọc theo lớp học: <span class="font-bold">{{ filteredConductRequests().length }}</span> yêu cầu</p>
+            <button (click)="showHistoryModal.set(true)" class="text-gray-800 px-4 py-2 rounded-md text-sm font-medium bg-white hover:bg-gray-100 border border-gray-300 flex items-center space-x-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Lịch sử xét duyệt</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 border">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">STT</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Người yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thông tin sổ hạnh kiểm</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Lý do yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Trạng thái</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Hành động</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @if (filteredConductRequests().length > 0) {
+                  @for (req of filteredConductRequests(); track req.id; let i = $index) {
+                    <tr class="hover:bg-gray-50">
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 text-center">{{ i + 1 }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ req.requesterName }}
+                        <div class="text-xs text-gray-500">CCCD: {{req.requesterId}}</div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <div>Lớp: <span class="font-bold">{{ req.className }}</span></div>
+                          <div class="text-xs text-gray-500">{{ req.semester }}</div>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-600 max-w-xs whitespace-pre-wrap">{{ req.reason }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                          @switch(req.status) {
+                            @case('pending') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Chờ duyệt</span> }
+                            @case('approved') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Đã duyệt</span> }
+                            @case('rejected') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Đã từ chối</span> }
+                          }
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-medium">
+                          @if(req.status === 'pending') {
+                            <button (click)="openApprovalModal(req)" class="text-indigo-600 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-3 py-1 rounded-md transition-colors duration-200 text-xs">Xét duyệt</button>
+                          } @else { <span>-</span> }
+                      </td>
+                    </tr>
+                  }
+                } @else {
+                  <tr><td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500">Không có yêu cầu nào theo bộ lọc đã chọn.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @case ('summer') {
+          <div class="flex justify-between items-center mb-4">
+            <p class="text-sm text-gray-700">Danh sách yêu cầu ôn luyện hè: <span class="font-bold">{{ filteredSummerRequests().length }}</span> yêu cầu</p>
+              <button (click)="showHistoryModal.set(true)" class="text-gray-800 px-4 py-2 rounded-md text-sm font-medium bg-white hover:bg-gray-100 border border-gray-300 flex items-center space-x-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Lịch sử xét duyệt</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 border">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">STT</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Người yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thông tin sổ hè</th>
+                  <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Lý do yêu cầu</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Trạng thái</th>
+                  <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">Hành động</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                @if (filteredSummerRequests().length > 0) {
+                  @for (req of filteredSummerRequests(); track req.id; let i = $index) {
+                    <tr class="hover:bg-gray-50">
+                      <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 text-center">{{ i + 1 }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ req.requesterName }}
+                        <div class="text-xs text-gray-500">CCCD: {{req.requesterId}}</div>
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          <div>Lớp: <span class="font-bold">{{ req.className }}</span></div>
+                          <div>Môn: <span class="font-semibold">{{ req.subject }}</span></div>
+                      </td>
+                      <td class="px-6 py-4 text-sm text-gray-600 max-w-xs whitespace-pre-wrap">{{ req.reason }}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
+                          @switch(req.status) {
+                            @case('pending') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Chờ duyệt</span> }
+                            @case('approved') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Đã duyệt</span> }
+                            @case('rejected') { <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Đã từ chối</span> }
+                          }
+                      </td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-center font-medium">
+                          @if(req.status === 'pending') {
+                            <button (click)="openApprovalModal(req)" class="text-indigo-600 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-3 py-1 rounded-md transition-colors duration-200 text-xs">Xét duyệt</button>
+                          } @else { <span>-</span> }
+                      </td>
+                    </tr>
+                  }
+                } @else {
+                  <tr><td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500">Không có yêu cầu nào theo bộ lọc đã chọn.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </main>
+
+  <!-- Modal for History -->
+  @if (showHistoryModal()) {
+    <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-6xl flex flex-col">
+        <div class="flex justify-between items-center mb-4 pb-4 border-b">
+            <h2 class="text-xl font-bold text-gray-800">Lịch sử xét duyệt</h2>
+            <button (click)="showHistoryModal.set(false)" class="text-gray-400 hover:text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        
+        <div class="overflow-y-auto max-h-[70vh]">
+          <table class="min-w-full divide-y divide-gray-200 border">
+            <thead class="bg-gray-100 sticky top-0">
+              <tr>
+                <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-600 uppercase tracking-wider">STT</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thời gian duyệt</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Người yêu cầu</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Người duyệt</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thông tin sổ</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Lý do yêu cầu</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              @if (approvalLogs().length > 0) {
+                @for (log of approvalLogs(); track log.id; let i = $index) {
+                  <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500 text-center">{{ i + 1 }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{{ log.approvedAt.toLocaleString('vi-VN') }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {{ log.requesterName }}
+                      <div class="text-xs text-gray-500">CCCD: {{ log.requesterId }}</div>
+                    </td>
+                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-700">{{ log.approverName }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <div>Lớp: <span class="font-bold">{{ log.className }}</span></div>
+                        <div>Môn: <span class="font-semibold">{{ log.subject }}</span></div>
+                        <div class="text-xs text-gray-500">{{ log.semester }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600 max-w-xs whitespace-pre-wrap">{{ log.reason }}</td>
+                  </tr>
+                }
+              } @else {
+                <tr><td colspan="6" class="px-6 py-12 text-center text-sm text-gray-500">Chưa có lịch sử xét duyệt nào.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 flex justify-end pt-4 border-t">
+          <button (click)="showHistoryModal.set(false)" class="px-6 py-2 rounded-md font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition-colors">
+            Đóng
+          </button>
+        </div>
+    </div>
+    </div>
+  }
+
+  <!-- Modal for Admin Approval -->
+  @if (showApprovalModal() && requestToApprove()) {
+    @if(requestToApprove(); as request) {
+        <div class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-lg">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center space-x-3">
+                <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0">
+                    <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Xét duyệt yêu cầu mở chốt sổ</h2>
+                    <p class="text-sm text-gray-500">Vui lòng xem kỹ lý do và xác nhận.</p>
+                </div>
+                </div>
+                <button (click)="closeApprovalModal()" class="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            
+            <div class="bg-gray-50 p-4 rounded-lg mb-4 text-sm space-y-2">
+                <p><strong>Người yêu cầu:</strong> {{ request.requesterName }}</p>
+                <p><strong>Thông tin sổ:</strong> Lớp {{ request.className }} - Môn {{ request.subject }} ({{ request.semester }})</p>
+                <div>
+                    <p><strong>Lý do của giáo viên:</strong></p>
+                    <p class="pl-2 border-l-2 border-gray-300 ml-2 mt-1 text-gray-700 italic">{{ request.reason }}</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-left">
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                <input id="approvalCommitment"
+                        type="checkbox"
+                        [ngModel]="approvalCommitment()"
+                        (ngModelChange)="approvalCommitment.set($event)"
+                        class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                </div>
+                <div class="ml-3 text-sm">
+                <label for="approvalCommitment" class="font-medium text-gray-800">Tôi xác nhận và chịu trách nhiệm về hành động này</label>
+                <p class="text-gray-500">Hành động này sẽ được lưu lại trong lịch sử hệ thống.</p>
+                </div>
+            </div>
+            </div>
+
+            <div class="mt-6 flex justify-end space-x-3">
+            <button (click)="closeApprovalModal()"
+                    class="px-6 py-2 rounded-md font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition-colors">
+                Đóng
+            </button>
+            <button (click)="confirmApproval()"
+                    [disabled]="!isApprovalValid()"
+                    class="px-6 py-2 rounded-md font-semibold text-white bg-green-600 hover:bg-green-700 disabled:bg-green-300 disabled:cursor-not-allowed transition-colors">
+                Xác nhận mở chốt
+            </button>
+            </div>
+        </div>
+        </div>
+    }
+  }
+
+</div>
